@@ -45,7 +45,7 @@ The AC-01 intro runs for 1.62 seconds using CSS only. It does not wait for the n
 
 The gaze hook in components/useGaze.ts calculates the target relative to the robot's visor. A mouse holds its last target until the pointer leaves. Tap or touch movement gives the robot a temporary target. A click adds a nod. On WebGL 2 devices the eyes, neck and torso respond at different speeds. For browsers without a usable context, public/gaze-0.webp through public/gaze-4.webp contain 45 original renders of AC-01 in a 9-column, 5-row grid. Each cell is 800 pixels square. Angles progress left to right across columns and top to bottom down rows. The still image is the reduced-motion and initial-loading state.
 
-Toolkit selection is by pointer hover, keyboard focus or tap. Change the entries in app/data.ts and keep the corresponding Lucide icons in components/Controls.tsx in sync. Lenis smooths wheel and anchor scrolling. Touch scrolling stays native. ScrollTrigger scales the hero, project cards and contact block with scroll position, runs section entrances once and refreshes when a project expands.
+Toolkit selection is by pointer hover, keyboard focus or tap. Change the entries in app/data.ts and keep the corresponding Lucide icons in components/Controls.tsx in sync. Lenis smooths wheel and anchor scrolling. Touch scrolling stays native. ScrollTrigger scales the hero, project cards and contact block with scroll position, replays section entrances as the visitor scrolls in either direction and refreshes when a project expands.
 
 ## Portfolio assistant and navigation
 
