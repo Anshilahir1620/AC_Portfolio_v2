@@ -92,9 +92,9 @@ export function answer(input: string, previous?: number): Answer {
 		return decline;
 	if (/\b(resume|cv)\b/.test(q))
 		return link(
-			"Anshil’s résumé includes his internship, education and technical projects.",
+			"Anshil’s resume includes his internship, education and technical projects.",
 			"/resume.pdf",
-			"View résumé",
+			"View resume",
 		);
 	if (
 		/\b(why hire|why should|good fit|strengths)\b/.test(q) &&

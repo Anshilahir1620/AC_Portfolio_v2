@@ -229,14 +229,97 @@ export function Certificate() {
 }
 export function ScrollMotion() {
 	useEffect(() => {
-		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		let disposed = false,
 			cleanup = () => {};
-		Promise.all([import("gsap"), import("gsap/ScrollTrigger")])
-			.then(([{ gsap }, { ScrollTrigger }]) => {
+		Promise.all([import("gsap"), import("gsap/ScrollTrigger"), import("lenis")])
+			.then(([{ gsap }, { ScrollTrigger }, { default: Lenis }]) => {
 				if (disposed) return;
 				gsap.registerPlugin(ScrollTrigger);
-				const context = gsap.context(() => {
+				const media = gsap.matchMedia();
+				media.add("(prefers-reduced-motion: no-preference)", () => {
+					const smooth = new Lenis({
+						autoRaf: true,
+						lerp: 0.115,
+						anchors: true,
+						prevent: (node) =>
+							node.tagName === "DIALOG" || node.tagName === "TEXTAREA",
+					});
+					smooth.on("scroll", () => ScrollTrigger.update());
+					const exit = {
+						trigger: ".hero",
+						start: "top top",
+						end: "bottom top",
+						scrub: 0.35,
+					};
+					gsap.to(".model", {
+						yPercent: 13,
+						scale: 0.79,
+						rotation: 6,
+						ease: "none",
+						scrollTrigger: exit,
+					});
+					gsap.to(".dial", {
+						rotation: 115,
+						ease: "none",
+						scrollTrigger: { ...exit },
+					});
+					gsap.to(".intro", {
+						yPercent: 9,
+						scale: 0.94,
+						transformOrigin: "left center",
+						ease: "none",
+						scrollTrigger: { ...exit },
+					});
+					for (const article of document.querySelectorAll("article")) {
+						gsap.fromTo(
+							article,
+							{ scale: 0.92 },
+							{
+								scale: 1,
+								ease: "power1.out",
+								scrollTrigger: {
+									trigger: article,
+									start: "top bottom",
+									end: "center 58%",
+									scrub: 0.35,
+								},
+							},
+						);
+						gsap.fromTo(
+							article.querySelectorAll(".shot img"),
+							{ yPercent: -5 },
+							{
+								yPercent: 5,
+								ease: "none",
+								scrollTrigger: {
+									trigger: article,
+									start: "top bottom",
+									end: "bottom top",
+									scrub: 0.35,
+								},
+							},
+						);
+					}
+					gsap.fromTo(
+						"#contact .wrap",
+						{ scale: 0.93 },
+						{
+							scale: 1,
+							ease: "none",
+							scrollTrigger: {
+								trigger: "#contact",
+								start: "top bottom",
+								end: "clamp(center center)",
+								scrub: 0.32,
+							},
+						},
+					);
+					const observer = new ResizeObserver(() => {
+						smooth.resize();
+						ScrollTrigger.refresh();
+					});
+					observer.observe(document.body);
+
 					gsap.fromTo(
 						".portrait img",
 						{ yPercent: -4 },
@@ -295,12 +378,15 @@ export function ScrollMotion() {
 					document
 						.querySelectorAll("details")
 						.forEach((d) => void d.addEventListener("toggle", refresh));
-					return () =>
+					return () => {
+						observer.disconnect();
+						smooth.destroy();
 						document
 							.querySelectorAll("details")
 							.forEach((d) => void d.removeEventListener("toggle", refresh));
+					};
 				});
-				cleanup = () => context.revert();
+				cleanup = () => media.revert();
 			})
 			.catch(() => {});
 		return () => {
@@ -326,10 +412,12 @@ export function Intro() {
 		}
 		document.addEventListener("focusin", skip);
 		window.addEventListener("pointerdown", skip);
+		window.addEventListener("scroll", skip);
 		const timeout = window.setTimeout(skip, 1800);
 		return () => {
 			document.removeEventListener("focusin", skip);
 			window.removeEventListener("pointerdown", skip);
+			window.removeEventListener("scroll", skip);
 			window.clearTimeout(timeout);
 		};
 	}, [finished]);
