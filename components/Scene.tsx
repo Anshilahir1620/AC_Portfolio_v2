@@ -106,8 +106,7 @@ function PoseSequence({
 		const ctx = el.current?.getContext("2d");
 		if (!ctx) return;
 		let previous = -1;
-		const image = new Image();
-		image.src = "/gaze.webp";
+		const rows = new Map<number, HTMLImageElement>();
 		let id = 0,
 			alive = true,
 			x = -0.5,
@@ -123,28 +122,27 @@ function PoseSequence({
 			const col = Math.round((x + 1) * 4);
 			const row = Math.round((y + 1) * 2);
 			const index = row * 9 + col;
-			if (previous !== index) {
-				ctx.clearRect(0, 0, 440, 440);
-				ctx.drawImage(image, col * 440, row * 440, 440, 440, 0, 0, 440, 440);
+			let strip = rows.get(row);
+			if (!strip) {
+				strip = new Image();
+				strip.src = `/gaze-${row}.webp`;
+				rows.set(row, strip);
+			}
+			if (previous !== index && strip.complete && strip.naturalWidth) {
+				if (previous === -1) loaded(true);
+				ctx.clearRect(0, 0, 800, 800);
+				ctx.drawImage(strip, col * 800, 0, 800, 800, 0, 0, 800, 800);
 				previous = index;
 			}
 			el.current.style.transform = `translateY(${1.35 * Math.sin(now * 0.00165)}%)`;
 			id = requestAnimationFrame(frame);
 		};
-		image
-			.decode()
-			.then(() => {
-				if (alive) {
-					loaded(true);
-					frame(performance.now());
-				}
-			})
-			.catch(() => {});
+		frame(performance.now());
 		return () => {
 			alive = false;
 			loaded(false);
 			cancelAnimationFrame(id);
 		};
 	}, [gaze, loaded]);
-	return <canvas width={440} height={440} ref={el} className="poses" />;
+	return <canvas width={800} height={800} ref={el} className="poses" />;
 }

@@ -16,7 +16,7 @@ function Finish({ c }: { c: string }) {
 	return (
 		<meshStandardMaterial
 			color={c}
-			roughness={c === steel ? 0.26 : 0.34}
+			roughness={c === steel ? 0.23 : 0.31}
 			metalness={c === pearl ? 0.36 : 0.78}
 			emissive={c === orange ? orange : "#000"}
 			emissiveIntensity={0.75}
@@ -35,7 +35,7 @@ function Case({
 	c?: string;
 }) {
 	return (
-		<RoundedBox position={p} args={size} radius={r} smoothness={5}>
+		<RoundedBox position={p} args={size} radius={r} smoothness={7}>
 			<Finish c={c} />
 		</RoundedBox>
 	);
@@ -43,7 +43,7 @@ function Case({
 function Ring({ y, r, h, c }: { y: number; r: number; h: number; c: string }) {
 	return (
 		<mesh position-y={y}>
-			<cylinderGeometry args={[r, r, h, 64]} />
+			<cylinderGeometry args={[r, r, h, 96]} />
 			<Finish c={c} />
 		</mesh>
 	);
@@ -162,14 +162,14 @@ function Unit({ ready, gaze }: { ready: () => void; gaze: Gaze }) {
 				<RoundedBox
 					args={[2.76, 1.63, 1.03]}
 					radius={0.51}
-					smoothness={7}
+					smoothness={10}
 					position-z={0.767}
 				>
 					<meshPhysicalMaterial
 						color="#08090c"
-						metalness={0.42}
-						roughness={0.19}
-						clearcoat={0.8}
+						metalness={0.29}
+						roughness={0.16}
+						clearcoat={0.58}
 						clearcoatRoughness={0.14}
 					/>
 				</RoundedBox>
@@ -228,17 +228,17 @@ export default function Robot({
 }) {
 	return (
 		<Canvas
-			dpr={[1, 1.6]}
+			dpr={[1.35, 2]}
 			gl={{ alpha: true, antialias: true }}
 			camera={{ position: [0, 0.32, 8.6], fov: 34 }}
 			onCreated={({ gl }) =>
 				gl.domElement.addEventListener("webglcontextlost", lost, { once: true })
 			}
 		>
-			<Environment resolution={128} frames={1}>
+			<Environment resolution={256} frames={1}>
 				<Lightformer
 					intensity={4}
-					position={[-4, 4, 2]}
+					position={[-4, 4, 1]}
 					rotation-y={1.1}
 					scale={[2, 8, 1]}
 				/>
@@ -254,7 +254,7 @@ export default function Robot({
 					rotation-y={-1.2}
 					scale={[3, 8, 1]}
 				/>
-				<Lightformer intensity={1} position={[2, 3, 5]} scale={[6, 1, 1]} />
+				<Lightformer intensity={1} position={[2, 3, 5]} scale={[5, 0.42, 1]} />
 			</Environment>
 			<directionalLight position={[-3, 5, 4]} intensity={1.55} />
 			<directionalLight position={[4, 3, -4]} intensity={2.2} />

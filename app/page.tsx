@@ -43,7 +43,7 @@ function Social() {
 function Resume() {
 	return (
 		<a className="btn" download="Anshil-Chotara.pdf" href="/resume.pdf">
-			Download résumé <Download size={17} />
+			Download Resume <Download size={17} />
 		</a>
 	);
 }
