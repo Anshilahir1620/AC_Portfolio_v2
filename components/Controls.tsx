@@ -334,46 +334,84 @@ export function ScrollMotion() {
 							},
 						},
 					);
+					// Keep navigation targets stationary. Only their contents move.
+					for (const section of document.querySelectorAll(
+						"main > section:not(#home)",
+					)) {
+						const label = section.querySelector(".label");
+						const heading = section.querySelector("h2");
+						if (!label || !heading) continue;
+						gsap
+							.timeline({
+								defaults: { ease: "power2.out" },
+								scrollTrigger: {
+									trigger: label,
+									start: "clamp(top 96%)",
+									end: "clamp(top 56%)",
+									scrub: 0.25,
+								},
+							})
+							.fromTo(
+								section,
+								{ "--section-progress": 0 },
+								{ "--section-progress": 1, duration: 0.85 },
+								0,
+							)
+							.from(label, { opacity: 0.25, x: -18, duration: 0.55 }, 0)
+							.from(
+								heading,
+								{
+									opacity: 0.15,
+									y: 42,
+									scale: 0.92,
+									transformOrigin: "left bottom",
+									clipPath: "inset(0 0 88% 0)",
+									duration: 1,
+								},
+								0.12,
+							);
+					}
 					const reveal = (selector: string, props: gsap.TweenVars) => {
-						gsap.utils.toArray<HTMLElement>(selector).forEach(
-							(el) =>
-								void gsap.from(el, {
-									opacity: 0.32,
-									y: 32,
-									duration: 0.76,
-									ease: "power3.out",
-									...props,
-									scrollTrigger: { trigger: el, start: "top 97%", once: true },
-									clearProps: "transform,opacity,clipPath",
-								}),
-						);
+						for (const el of document.querySelectorAll(selector)) {
+							gsap.from(el, {
+								opacity: 0.28,
+								y: 36,
+								ease: "power2.out",
+								...props,
+								scrollTrigger: {
+									trigger: el,
+									start: "clamp(top 98%)",
+									end: "clamp(top 69%)",
+									scrub: 0.22,
+								},
+							});
+						}
 					};
-					reveal("section h2", { y: 44, clipPath: "inset(0 0 70% 0)" });
-					reveal("#about p", { x: 12, y: 0 });
-					reveal(".portrait", { clipPath: "inset(12% 0 12% 0 round 24px)" });
-					reveal("#example", { scale: 0.93 });
+					reveal("#about p", { y: 22 });
+					reveal(".portrait", {
+						scale: 0.88,
+						clipPath: "inset(12% 6% 12% 6% round 24px)",
+					});
+					reveal("#example", { scale: 0.88 });
 					gsap.from(".choices button", {
 						x: -24,
-						opacity: 0.4,
-						stagger: 0.1,
-						duration: 0.65,
-						clearProps: "transform,opacity",
+						opacity: 0.35,
+						stagger: 0.13,
+						duration: 0.64,
 						scrollTrigger: {
 							trigger: ".choices",
-							start: "top 93%",
-							once: true,
+							start: "clamp(top 95%)",
+							end: "clamp(top 52%)",
+							scrub: 0.24,
 						},
 					});
 					reveal(".shot", {
 						scale: 0.94,
-						clipPath: "inset(0 12% 0 0 round 20px)",
+						clipPath: "inset(0 18% 0 0 round 20px)",
 					});
-					reveal("article>div", { y: 42, delay: 0.08 });
-					reveal(".row", { x: -22, y: 0 });
-					reveal("#contact .mail, #contact .actions, footer", {
-						y: 18,
-						duration: 0.62,
-					});
+					reveal("article>div", { y: 48 });
+					reveal(".row", { x: -22, y: 12 });
+					reveal("#contact .mail, #contact .actions", { y: 20 });
 					const refresh = () => ScrollTrigger.refresh();
 					document
 						.querySelectorAll("details")
